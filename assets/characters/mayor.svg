@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Arial,Helvetica,sans-serif">
+<rect width="200" height="200" fill="#bfe7d8"/>
+<rect x="0" y="0" width="200" height="14" fill="#9fd4c0"/><circle cx="30" cy="40" r="14" fill="#dff4ec"/><circle cx="172" cy="50" r="10" fill="#dff4ec"/>
+
+<path d="M28 200 C28 152 58 136 100 136 C142 136 172 152 172 200Z" fill="#4a5568"/>
+<rect x="88" y="112" width="24" height="32" rx="9" fill="#e8b48a"/>
+<ellipse cx="100" cy="122" rx="19" ry="8" fill="#c39774"/>
+<path d="M84 138 L100 166 L116 138 Q100 147 84 138Z" fill="#fff"/><path d="M60 146 L148 200 L124 200 L52 156Z" fill="#c0392b"/><path d="M52 156 L60 146M124 200 L148 200" stroke="#f2c14e" stroke-width="3"/><path d="M80 142 Q100 176 120 142" stroke="#f2c14e" stroke-width="4" fill="none"/><circle cx="100" cy="170" r="10" fill="#f2c14e"/><polygon points="100.0,163.5 101.6,167.7 106.2,168.0 102.7,170.9 103.8,175.3 100.0,172.8 96.2,175.3 97.3,170.9 93.8,168.0 98.4,167.7" fill="#b07d10"/><path d="M90 146 l10 8 l10 -8 l-3 -3 l-7 3 l-7 -3z" fill="#222"/>
+<circle cx="69" cy="91" r="7" fill="#e8b48a"/><circle cx="131" cy="91" r="7" fill="#e8b48a"/>
+<circle cx="69" cy="91" r="3.2" fill="#c39774"/><circle cx="131" cy="91" r="3.2" fill="#c39774"/>
+<ellipse cx="100" cy="86" rx="31" ry="35" fill="#e8b48a"/>
+
+<ellipse cx="88" cy="88" rx="3.3" ry="4.2" fill="#2b1d16"/><ellipse cx="112" cy="88" rx="3.3" ry="4.2" fill="#2b1d16"/><circle cx="89.2" cy="86.6" r="1.2" fill="#fff"/><circle cx="113.2" cy="86.6" r="1.2" fill="#fff"/><path d="M80 80 Q88 75.5 95 79.5M105 79.5 Q112 75.5 120 80" stroke="#7a7a7a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M100 92 Q96 100 101 101" stroke="#c39774" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<circle cx="79" cy="100" r="6" fill="#e5645f" opacity=".22"/><circle cx="121" cy="100" r="6" fill="#e5645f" opacity=".22"/>
+<path d="M87 104 Q100 122 113 104Z" fill="#7a2f2f"/><path d="M90 105 Q100 110 110 105 L109 108 Q100 112 91 108Z" fill="#fff"/>
+<path d="M82 102 Q91 95 100 100 Q109 95 118 102 Q109 105 100 103 Q91 105 82 102Z" fill="#8a8a8a"/>
+<path d="M68 82 Q64 48 100 46 Q136 48 132 82 Q126 66 100 64 Q74 66 68 82Z" fill="#9a9a9a"/><path d="M70 74 Q96 52 128 66" stroke="#c8c8c8" stroke-width="3" fill="none"/>
+
+
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Arial,Helvetica,sans-serif">
+<rect width="200" height="200" fill="#cbd5e3"/>
+<g stroke="#8d9bb5" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 30v44M16 38h36M16 38l-8 20M16 38l8 20M52 38l-8 20M52 38l8 20"/><path d="M4 58q4 8 12 0M44 58q4 8 12 0" fill="#8d9bb5"/><path d="M24 76h20"/></g>
+
+<path d="M28 200 C28 152 58 136 100 136 C142 136 172 152 172 200Z" fill="#222228"/>
+<rect x="88" y="112" width="24" height="32" rx="9" fill="#e8b48a"/>
+<ellipse cx="100" cy="122" rx="19" ry="8" fill="#c39774"/>
+<path d="M84 138 L100 172 L116 138 Q100 146 84 138Z" fill="#fff"/><path d="M96 146h8l3 24-7 8-7-8z" fill="#8e1b2c"/><path d="M60 150 L88 200M140 150 L112 200" stroke="#3a3a42" stroke-width="3"/><rect x="62" y="168" width="22" height="3" rx="1.5" fill="#3a3a42"/>
+<circle cx="69" cy="91" r="7" fill="#e8b48a"/><circle cx="131" cy="91" r="7" fill="#e8b48a"/>
+<circle cx="69" cy="91" r="3.2" fill="#c39774"/><circle cx="131" cy="91" r="3.2" fill="#c39774"/>
+<ellipse cx="100" cy="86" rx="31" ry="35" fill="#e8b48a"/>
+
+<ellipse cx="88" cy="88" rx="3.3" ry="4.2" fill="#2b1d16"/><ellipse cx="112" cy="88" rx="3.3" ry="4.2" fill="#2b1d16"/><circle cx="89.2" cy="86.6" r="1.2" fill="#fff"/><circle cx="113.2" cy="86.6" r="1.2" fill="#fff"/><path d="M80 80 Q88 75.5 95 79.5M105 79.5 Q112 75.5 120 80" stroke="#2b1d16" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M100 92 Q96 100 101 101" stroke="#c39774" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<circle cx="79" cy="100" r="6" fill="#e5645f" opacity=".22"/><circle cx="121" cy="100" r="6" fill="#e5645f" opacity=".22"/>
+<path d="M91 106 Q100 113 109 106" stroke="#7a3030" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<g fill="none" stroke="#222" stroke-width="2.6"><rect x="77" y="80" width="22" height="16" rx="4"/><rect x="101" y="80" width="22" height="16" rx="4"/><path d="M99 87h2"/></g>
+<path d="M68 82 Q62 44 100 43 Q138 44 132 82 Q128 60 104 58 Q82 58 68 82Z" fill="#1a1412"/><path d="M76 62 Q96 50 122 62" stroke="#3a2f2a" stroke-width="2.5" fill="none"/>
+
+<rect x="118" y="164" width="52" height="34" rx="6" fill="#8b5a2b"/><rect x="134" y="158" width="20" height="10" rx="4" fill="none" stroke="#5e3b1a" stroke-width="4"/><rect x="118" y="178" width="52" height="3" fill="#5e3b1a"/><rect x="141" y="175" width="8" height="8" rx="2" fill="#f2c14e"/>
+</svg>
