@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   distribute, defaultSettings, validateSettings, normalizeSettings, generateRoomCode, validateRoomCode,
-  ROOM_ALPHABET, ROOM_CODE_RE, validateNickname, characterList, shuffle
+  ROOM_ALPHABET, ROOM_CODE_RE, validateNickname, characterList, shuffle, ROSTER, EXTRA_IDS, MAIN_IDS
 } from "../js/characters.js";
 import { buildResult, computeTotals, buildStandings, pointsFor } from "../js/scoring.js";
 import { pickSuccessor, nicknameTaken, hostIsGone } from "../js/lobby.js";
@@ -33,27 +33,67 @@ test("distribution: 3..10 players, exactly one Police and one Thief, only enable
   assert.throws(() => distribute(ids(11)));
 });
 
-test("distribution is random (every player can be Police) and default names match the brief", () => {
+test("distribution is random (every player can be Police) and default lineup matches the brief", () => {
   const seen = new Set();
   for (let i = 0; i < 400; i++) { const a = distribute(ids(4)); seen.add(Object.keys(a).find((u) => a[u] === 0)); }
   assert.equal(seen.size, 4);
   const names = characterList(defaultSettings()).map((c) => `${c.name}:${c.score}`);
   assert.deepEqual(names, ["Police:100", "Thief:0", "King:1000", "Minister:500", "Queen:900",
-    "Bhadan:300", "Bhadan:300", "Bhadan:300", "Bhadan:300", "Bhadan:300"]);
+    "Bhadan:300", "Soldier:400", "Judge:600", "Merchant:350", "Doctor:450"]);
 });
 
-test("settings validation: fixed names, blank names, timer range, bad numbers", () => {
+test("roster: 20 characters, 5 main + 15 extras, art ids unique", () => {
+  assert.equal(ROSTER.length, 20); assert.equal(MAIN_IDS.length, 5); assert.equal(EXTRA_IDS.length, 15);
+  assert.deepEqual(MAIN_IDS, ["police", "thief", "king", "minister", "queen"]);
+  assert.equal(new Set(ROSTER.map((c) => c.id)).size, 20);
+});
+
+test("dealing order: 3..5 players use the main five in order, 6..10 add the host's extras in the order chosen", () => {
+  const s = defaultSettings();
+  const lineup = (n) => characterList(s).slice(0, n).map((c) => c.name);
+  assert.deepEqual(lineup(3), ["Police", "Thief", "King"]);
+  assert.deepEqual(lineup(4), ["Police", "Thief", "King", "Minister"]);
+  assert.deepEqual(lineup(5), ["Police", "Thief", "King", "Minister", "Queen"]);
+  assert.deepEqual(lineup(6), ["Police", "Thief", "King", "Minister", "Queen", "Bhadan"]);
+  assert.deepEqual(lineup(8), ["Police", "Thief", "King", "Minister", "Queen", "Bhadan", "Soldier", "Judge"]);
+  assert.deepEqual(lineup(10).slice(5), ["Bhadan", "Soldier", "Judge", "Merchant", "Doctor"]);
+  // custom order with duplicates: Doctor, Doctor, Artist, Farmer, Doctor
+  const c = structuredClone(s);
+  ["doctor", "doctor", "artist", "farmer", "doctor"].forEach((art, i) => { c.characters[`c${5 + i}`].art = art; });
+  const v = validateSettings(c);
+  assert.ok(v.ok, JSON.stringify(v.errors));
+  const names = characterList(v.cleaned).slice(5).map((x) => `${x.name}:${x.score}`);
+  assert.deepEqual(names, ["Doctor:450", "Doctor:450", "Artist:300", "Farmer:250", "Doctor:450"]);
+  assert.deepEqual(characterList(v.cleaned).slice(5).map((x) => x.art), ["doctor", "doctor", "artist", "farmer", "doctor"]);
+});
+
+test("settings validation: all 20 names/points editable, art of main five fixed, bad input rejected", () => {
   const s = defaultSettings();
   assert.ok(validateSettings(s).ok);
   const t = structuredClone(s); t.timer = 59; assert.ok(validateSettings(t).errors.timer);
   const t2 = structuredClone(s); t2.timer = "abc"; assert.ok(validateSettings(t2).errors.timer);
-  const n = structuredClone(s); n.characters.c5.name = "  "; assert.ok(validateSettings(n).errors["c5.name"]);
-  const k = structuredClone(s); k.characters.c6.name = "KING"; assert.ok(validateSettings(k).errors["c6.name"]);
-  const sc = structuredClone(s); sc.characters.c2.score = -5; assert.ok(validateSettings(sc).errors["c2.score"]);
+  const t3 = structuredClone(s); t3.timer = 601; assert.ok(validateSettings(t3).errors.timer);
+  // main five can now be renamed / re-scored, but they stay the same characters
+  const m = structuredClone(s); m.characters.c0.name = "Inspector"; m.characters.c2.score = "1200"; m.characters.c0.art = "thief";
+  const mv = validateSettings(m);
+  assert.ok(mv.ok);
+  assert.equal(mv.cleaned.characters.c0.name, "Inspector"); assert.equal(mv.cleaned.characters.c2.score, 1200);
+  assert.equal(mv.cleaned.characters.c0.art, "police");
+  // extras: edit any of the 15, including ones that are not selected
+  const e = structuredClone(s); e.pool.mayor.name = "Sarpanch"; e.pool.mayor.score = 777;
+  assert.equal(validateSettings(e).cleaned.pool.mayor.score, 777);
+  // blank / too long / duplicate names, bad points
+  const b1 = structuredClone(s); b1.pool.farmer.name = "   "; assert.ok(validateSettings(b1).errors["pool.farmer.name"]);
+  const b2 = structuredClone(s); b2.characters.c3.name = "x".repeat(17); assert.ok(validateSettings(b2).errors["c3.name"]);
+  const b3 = structuredClone(s); b3.pool.farmer.name = "king"; assert.ok(validateSettings(b3).errors["pool.farmer.name"]);   // clashes with King
+  const b4 = structuredClone(s); b4.characters.c4.score = -5; assert.ok(validateSettings(b4).errors["c4.score"]);
+  const b5 = structuredClone(s); b5.pool.judge.score = "1.5"; assert.ok(validateSettings(b5).errors["pool.judge.score"]);
   const z = structuredClone(s); z.characters.c4.score = "0"; assert.ok(validateSettings(z).ok);                // zero is fine
-  const f = structuredClone(s); f.characters.c0.name = "Cop";                                                 // attempt to rename Police
-  assert.equal(validateSettings(f).cleaned.characters.c0.name, "Police");
-  assert.equal(normalizeSettings(f).characters.c0.name, "Police");
+  const l = structuredClone(s); l.characters.c6.art = "police"; assert.ok(validateSettings(l).errors["lineup.1"]);   // main characters are not extras
+  // older saved settings (no pool / no art) still load
+  const old = { timer: 90, thiefEscape: 100, characters: { c0: { name: "Police", score: 100 }, c5: { name: "Guard", score: 5 } } };
+  const n = normalizeSettings(old);
+  assert.equal(n.timer, 90); assert.equal(n.characters.c5.name, "Guard"); assert.equal(n.characters.c6.name, "Soldier");
 });
 
 test("nicknames", () => {
