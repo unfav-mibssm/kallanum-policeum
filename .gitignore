@@ -1,9 +1,0 @@
-node_modules/
-.DS_Store
-*.log
-.firebase/
-firebase-debug.log
-# NEVER commit service-account keys or admin credentials
-*serviceAccount*.json
-*-adminsdk-*.json
-.env
