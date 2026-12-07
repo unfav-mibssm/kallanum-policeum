@@ -38,7 +38,7 @@
         "settings": {
           ".read": "auth != null",
           ".write": "auth != null && root.child('rooms').child($room).child('meta').child('hostUid').val() === auth.uid && root.child('rooms').child($room).child('meta').child('status').val() === 'lobby' && root.child('rooms').child($room).child('meta').child('roundNo').val() === 0",
-          ".validate": "newData.hasChildren(['timer','thiefEscape','characters'])",
+          ".validate": "newData.hasChildren(['timer','thiefEscape','characters','pool'])",
           "timer": {
             ".validate": "newData.isNumber() && newData.val() >= 60 && newData.val() <= 600"
           },
@@ -48,120 +48,150 @@
           "characters": {
             ".validate": "newData.hasChildren(['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9'])",
             "c0": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
-                ".validate": "newData.val() === 'Police'"
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.val() === 'police'"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c1": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
-                ".validate": "newData.val() === 'Thief'"
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.val() === 'thief'"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c2": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
-                ".validate": "newData.val() === 'King'"
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.val() === 'king'"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c3": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
-                ".validate": "newData.val() === 'Minister'"
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.val() === 'minister'"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c4": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
-                ".validate": "newData.val() === 'Queen'"
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.val() === 'queen'"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c5": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.isString() && newData.val().matches(/^(bhadan|soldier|judge|merchant|doctor|farmer|teacher|lawyer|shopkeeper|mayor|postman|fisherman|landlord|watchman|artist)$/)"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c6": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.isString() && newData.val().matches(/^(bhadan|soldier|judge|merchant|doctor|farmer|teacher|lawyer|shopkeeper|mayor|postman|fisherman|landlord|watchman|artist)$/)"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c7": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.isString() && newData.val().matches(/^(bhadan|soldier|judge|merchant|doctor|farmer|teacher|lawyer|shopkeeper|mayor|postman|fisherman|landlord|watchman|artist)$/)"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c8": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.isString() && newData.val().matches(/^(bhadan|soldier|judge|merchant|doctor|farmer|teacher|lawyer|shopkeeper|mayor|postman|fisherman|landlord|watchman|artist)$/)"
               },
               "$other": {
                 ".validate": false
               }
             },
             "c9": {
-              ".validate": "newData.hasChildren(['name','score'])",
+              ".validate": "newData.hasChildren(['name','score','art'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
               },
               "score": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "art": {
+                ".validate": "newData.isString() && newData.val().matches(/^(bhadan|soldier|judge|merchant|doctor|farmer|teacher|lawyer|shopkeeper|mayor|postman|fisherman|landlord|watchman|artist)$/)"
               },
               "$other": {
                 ".validate": false
@@ -169,6 +199,192 @@
             },
             "$other": {
               ".validate": false
+            }
+          },
+          "pool": {
+            ".validate": "newData.hasChildren(['bhadan','soldier','judge','merchant','doctor','farmer','teacher','lawyer','shopkeeper','mayor','postman','fisherman','landlord','watchman','artist'])",
+            "$other": {
+              ".validate": false
+            },
+            "bhadan": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "soldier": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "judge": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "merchant": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "doctor": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "farmer": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "teacher": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "lawyer": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "shopkeeper": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "mayor": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "postman": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "fisherman": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "landlord": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "watchman": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "artist": {
+              ".validate": "newData.hasChildren(['name','score'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           },
           "$other": {
