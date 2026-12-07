@@ -1,0 +1,14 @@
+/* small phones */
+@media (max-width:360px){
+  #app{padding-left:12px;padding-right:12px}
+  .title{font-size:2.2rem}.room-code{font-size:2.5rem}.char-name{font-size:1.5rem}.timer-num{font-size:2.5rem;min-width:110px;height:72px}
+  .srow,.sshead{grid-template-columns:38px 1fr 80px}.sthumb{width:38px;height:38px}
+  .slot-pick{grid-template-columns:30px 40px 1fr auto}.picker{gap:8px}
+}
+/* short screens (landscape phones) */
+@media (max-height:640px){.scratch-wrap{width:min(230px,56vw)}.round-body{min-height:40dvh}.center-screen{min-height:70dvh}.hero-cards{height:126px;transform:scale(.88)}}
+/* tablets / desktop */
+@media (min-width:700px){
+  #app{padding-top:24px}.scratch-wrap{width:320px}.sheet{border-radius:26px;margin-bottom:24px;border-bottom:var(--bw) solid var(--ink)}
+  #overlay .layer{align-items:center}.picker{grid-template-columns:repeat(5,1fr)}
+}
