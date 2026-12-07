@@ -16,7 +16,7 @@ Reconnecting = same browser, same uid. Clearing browser data = new uid = you can
 | Change my own character | **Denied** – role nodes are write-once and only the host may create them |
 | Become host while the host is online | **Denied** – host change allowed only (a) by the current host, or (b) by an active player when the host has no live connection / has left |
 | Two players grab host at once | One wins – the second write fails because the new host is already online; the app also uses a transaction |
-| Change room settings / scores | **Denied** for everyone except the host, and only in the lobby before round 1; locked afterwards |
+| Change room settings / scores / characters | **Denied** for everyone except the host, and only in the lobby before round 1; locked afterwards. The main five always keep their own art, extras can only be one of the 15 extra ids |
 | Give myself points / write a result | **Denied** – only the host can write `result`, once, and the rules check Police uid, Thief uid, that `correct` really matches the guess, and that "No Guess" is only possible after the deadline |
 | Skip a round | Host only, and never after a result exists (so skipping can't erase or add points) |
 | Press Call Police twice | **Denied** – `call` is write-once |
