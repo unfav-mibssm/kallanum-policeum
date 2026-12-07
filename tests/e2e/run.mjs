@@ -28,6 +28,7 @@ const browser = await chromium.launch();
 
 let server, phones = [], errors = [];
 const results = [];
+const shotsDone = {};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg}: expected ${JSON.stringify(b)} got ${JSON.stringify(a)}`); };
 const ok = (c, msg) => { if (!c) throw new Error(msg); };
@@ -43,7 +44,7 @@ async function phone(name, { w = 390, h = 844 } = {}) {
   phones.push(p);
   return p;
 }
-const shot = (p, n) => p.page.screenshot({ path: path.join(SHOTS, `${n}.png`) });
+const shot = async (p, n) => { await sleep(500); return p.page.screenshot({ path: path.join(SHOTS, `${n}.png`) }); };
 
 async function create(p) {
   await p.page.fill("#nick", p.name);
@@ -91,11 +92,14 @@ const byRole = (r, name) => Object.keys(r).find((k) => r[k] === name);
 // Everyone scratches, someone calls the police, Police names `accuseName`. Returns after the result is visible.
 async function playRound(all, r, { accuse, caller, noGuess = false, skewMs = 0 }) {
   for (const p of all) await scratch(p);
+  if (!shotsDone.reveal) { shotsDone.reveal = 1; await shot(all[0], "20-revealed"); }
   const callerP = all.find((p) => p.name === (caller || byRole(r, "King")));
   await callerP.page.click('[data-action="call-police"]');
   for (const p of all) await p.page.waitForSelector(".announce.big");
   const police = all.find((p) => p.name === byRole(r, "Police"));
+  if (!shotsDone.announce) { shotsDone.announce = 1; await shot(all[1], "21-announce"); }
   await police.page.waitForSelector(".target", { timeout: 10000 });
+  if (!shotsDone.guess) { shotsDone.guess = 1; await shot(police, "22-guess-police"); const o = all.find((p) => p !== police); await shot(o, "23-guess-others"); }
   if (noGuess) {
     server.setSkew(skewMs || 70000);
   } else {
@@ -107,7 +111,7 @@ async function playRound(all, r, { accuse, caller, noGuess = false, skewMs = 0 }
 async function resultRows(p) {
   return p.page.$$eval(".breakdown tbody tr", (trs) => Object.fromEntries(trs.map((tr) => {
     const t = [...tr.children].map((c) => c.textContent.trim());
-    return [t[0], { ch: t[1].replace(/^\S+\s/, ""), pts: Number(t[2].replace(/[+,]/g, "")), total: Number(t[3].replace(/,/g, "")) }];
+    return [t[0], { ch: t[1], pts: Number(t[2].replace(/[+,]/g, "")), total: Number(t[3].replace(/,/g, "")) }];
   })));
 }
 async function cleanup() { for (const p of phones) await p.ctx.close().catch(() => {}); phones = []; }
@@ -131,7 +135,7 @@ test("T2  five players: Police, Thief, King, Minister, Queen", async () => {
   eq(Object.values(await roles(all)).sort(), ["King", "Minister", "Police", "Queen", "Thief"], "roles");
 });
 
-test("T3  ten players: 5 Bhadan; 11th player and late joiners refused", async () => {
+test("T3  ten players: main five + all 5 chosen extras; 11th player and late joiners refused", async () => {
   const { host, all, code } = await lobby(10);
   const late = await phone("P11");
   await late.page.fill("#nick", "P11");
@@ -143,7 +147,7 @@ test("T3  ten players: 5 Bhadan; 11th player and late joiners refused", async ()
   await start(host, all);
   const r = Object.values(await roles(all));
   eq(r.length, 10, "ten assignments");
-  eq(r.filter((x) => x === "Bhadan").length, 5, "five Bhadan");
+  eq([...r].sort(), ["Bhadan", "Doctor", "Judge", "King", "Merchant", "Minister", "Police", "Queen", "Soldier", "Thief"], "main five + Bhadan, Soldier, Judge, Merchant, Doctor");
   eq(r.filter((x) => x === "Police").length, 1, "one police");
   eq(r.filter((x) => x === "Thief").length, 1, "one thief");
   // joining after the game started is refused
@@ -374,31 +378,88 @@ test("T13 start with 2 players shows the friendly message only on press", async 
   await empty.page.waitForSelector(".toast:has-text('nickname')");
 });
 
-test("T14 host settings: fixed names, custom slots, persistence, lock after round 1", async () => {
+test("T14 host settings: 20 editable characters, extras picker, persistence, lock after round 1", async () => {
   const host = await phone("P1"); await create(host);
   await host.page.click('[data-action="settings"]');
-  eq(await host.page.locator('input[name="c0.name"]').count(), 0, "first five names are not editable");
-  await host.page.fill('input[name="c5.name"]', "Soldier");
-  await host.page.fill('input[name="c2.score"]', "1200");
+  await host.page.waitForSelector(".srow");
+  await shot(host, "04-settings");
+  eq(await host.page.locator('input[name="c0.name"]').count(), 1, "main five names ARE editable now");
+  eq(await host.page.locator('.slot-pick').count(), 5, "five extra slots");
+  eq(await host.page.locator('input[name^="pool."][name$=".name"]').count(), 15, "all 15 extras editable");
   await host.page.fill('input[name="timer"]', "30");
   await host.page.click('[data-act="save"]');
   ok(/between 60 and 600/.test(await host.page.textContent("#form-error")), "timer below 60 rejected");
   await host.page.fill('input[name="timer"]', "90");
-  await host.page.fill('input[name="c6.name"]', "king");
+  await host.page.fill('input[name="c2.score"]', "1200");
+  await host.page.fill('input[name="c3.name"]', "Wazir");
+  await host.page.locator("#pool-fold summary").click();
+  await host.page.fill('input[name="pool.farmer.name"]', "king");
   await host.page.click('[data-act="save"]');
-  ok(/already a fixed/.test(await host.page.textContent("#form-error")), "custom slot cannot reuse a fixed name");
-  await host.page.fill('input[name="c6.name"]', "Guard");
+  ok(/used twice/.test(await host.page.textContent("#form-error")), "duplicate character names rejected");
+  await host.page.fill('input[name="pool.farmer.name"]', "Sarpanch");
+  await host.page.fill('input[name="pool.farmer.score"]', "-4");
+  await host.page.click('[data-act="save"]');
+  ok(/points must be a whole number/.test(await host.page.textContent("#form-error")), "bad points rejected");
+  await host.page.fill('input[name="pool.farmer.score"]', "275");
+  // choose Farmer (renamed Sarpanch) for slot 6 and swap order of slots 6 and 7
+  await host.page.click('.slot-pick[data-slot="5"] .slot-name');
+  await host.page.waitForSelector(".picker");
+  await shot(host, "05-picker");
+  await host.page.click('.pick[data-art="farmer"]');
+  await host.page.click('.slot-pick[data-slot="5"] [data-move="1"]');
+  eq(await host.page.getAttribute('.slot-pick[data-slot="6"] img', "src"), "assets/characters/farmer.svg", "slot 7 now holds the moved Farmer");
   await host.page.click('[data-act="save"]');
   await host.page.waitForSelector(".toast:has-text('Settings saved')");
   const saved = await host.page.evaluate(() => JSON.parse(localStorage.getItem("kp.hostSettings")));
-  eq([saved.timer, saved.characters.c2.score, saved.characters.c5.name], [90, 1200, "Soldier"], "saved to localStorage");
+  eq([saved.timer, saved.characters.c2.score, saved.characters.c3.name, saved.pool.farmer.name], [90, 1200, "Wazir", "Sarpanch"], "saved to localStorage");
+  eq(saved.characters.c5.art + "," + saved.characters.c6.art, "soldier,farmer", "lineup order saved");
+  eq([saved.characters.c6.name, saved.characters.c6.score], ["Sarpanch", 275], "slot copies pool name/points");
   // a new room by the same browser starts from the saved settings
   await host.page.click('[data-action="menu"]'); await host.page.click('[data-action="leave"]'); await host.page.click('[data-act="yes"]');
   await host.page.waitForSelector('[data-action="create"]');
   await create(host);
   await host.page.click('[data-action="settings"]');
   eq(await host.page.inputValue('input[name="timer"]'), "90", "host preference restored for new room");
+  eq(await host.page.inputValue('input[name="c3.name"]'), "Wazir", "renamed main character restored");
   await host.page.click(".sheet [data-close]");
+});
+
+test("T16 20 characters: renamed mains, duplicate extras in host's order, custom points, art shown", async () => {
+  const { host, all } = await lobby(8);
+  await host.page.click('[data-action="settings"]');
+  await host.page.fill('input[name="c3.name"]', "Wazir");
+  await host.page.fill('input[name="c4.name"]', "Rani");
+  await host.page.fill('input[name="c2.score"]', "1200");
+  await host.page.locator("#pool-fold summary").click();
+  await host.page.fill('input[name="pool.doctor.score"]', "500");
+  for (const [slot, art] of [[5, "doctor"], [6, "doctor"], [7, "artist"]]) {
+    await host.page.click(`.slot-pick[data-slot="${slot}"] .slot-name`);
+    await host.page.click(`.pick[data-art="${art}"]`);
+  }
+  await host.page.click('[data-act="save"]');
+  await host.page.waitForSelector(".toast:has-text('Settings saved')");
+  // other players can read the room's rules
+  await all[1].page.click('[data-action="rules"]');
+  const rules = await all[1].page.textContent(".sheet");
+  ok(/Wazir/.test(rules) && /Artist/.test(rules) && /1,200/.test(rules), "players see the saved rules: " + rules.slice(0, 120));
+  await shot(all[1], "08-rules");
+  await all[1].page.click(".sheet [data-close]");
+  await start(host, all);
+  const r = await roles(all);
+  eq(Object.values(r).sort(), ["Artist", "Doctor", "Doctor", "King", "Police", "Rani", "Thief", "Wazir"], "8 players = main five + first 3 chosen extras");
+  const arts = [];
+  for (const p of all) arts.push((await p.page.getAttribute(".char-art", "src")).split("/").pop());
+  eq(arts.filter((a) => a === "doctor.svg").length, 2, "two Doctor illustrations");
+  ok(arts.includes("artist.svg") && arts.includes("police.svg") && arts.includes("thief.svg"), "illustrations match characters");
+  await playRound(all, r, { accuse: byRole(r, "Thief") });
+  const rows = await resultRows(host);
+  const docs = Object.values(rows).filter((x) => x.ch === "Doctor");
+  eq(docs.map((d) => d.pts), [500, 500], "custom Doctor points");
+  eq(rows[byRole(r, "King")].pts, 1200, "custom King points");
+  eq(rows[byRole(r, "Wazir")].pts, 500, "renamed Minister keeps its points");
+  eq(Object.values(rows).find((x) => x.ch === "Artist").pts, 300, "Artist default points");
+  eq(rows[byRole(r, "Police")].pts, 100, "police");
+  await shot(host, "24-result-8p");
 });
 
 test("T15 SECURITY: rules block cheating", async () => {
@@ -412,6 +473,9 @@ test("T15 SECURITY: rules block cheating", async () => {
   const other = all.find((p) => p !== host && p !== police);
   D(W(other, `rooms/${code}/meta/hostUid`, other.uid), "non-host steals host while host is online");
   D(W(other, `rooms/${code}/settings/characters/c2/score`, 99999), "player edits settings");
+  D(W(other, `rooms/${code}/settings/pool/farmer/score`, 99999), "player edits extras pool");
+  D(W(host, `rooms/${code}/settings/pool/farmer/score`, 5), "host edits extras pool after round 1 started");
+  D(W(host, `rooms/${code}/settings/characters/c5/art`, "king"), "host puts a main character into an extra slot");
   D(W(host, `rooms/${code}/settings/characters/c2/score`, 99999), "even host edits settings after round 1 started");
   D(W(other, `rooms/${code}/roles/r1/${other.uid}/slot`, 1), "player rewrites own role");
   D(W(host, `rooms/${code}/roles/r1/${other.uid}/slot`, 0), "host rewrites an existing role");
