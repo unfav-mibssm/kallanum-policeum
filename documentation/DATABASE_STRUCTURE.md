@@ -14,7 +14,10 @@ rooms/ABCD/
 ├── settings/          written by the host in the lobby, LOCKED once roundNo > 0
 │   ├── timer          Police guessing time in seconds (60–600)
 │   ├── thiefEscape    points the Thief gets when Police is wrong / too slow
-│   └── characters/c0 … c9 { name, score }   (c0–c4 names are fixed by the rules)
+│   ├── characters/c0 … c9 { name, score, art }   the 10 DEALT slots (unchanged meaning: slot 0 Police … slot 9)
+│   │      c0–c4 = Police, Thief, King, Minister, Queen (art fixed; name + score editable)
+│   │      c5–c9 = the 5 extras the host chose, in dealing order (art = any of the 15 extra ids, duplicates allowed)
+│   └── pool/<extraId> { name, score }   names/points of all 15 extras (so edits to unselected extras are kept)
 ├── seats/s0 … s9      uid  – a seat can be claimed only once (this enforces "max 10 players")
 ├── players/<uid>/
 │   ├── nickname, joinedAt (server time), seatKey
@@ -27,7 +30,7 @@ rooms/ABCD/
 │   ├── guess          { by, target, at }  the Police's one guess (write-once)
 │   ├── result         { policeUid, thiefUid, guess?, correct, noGuess, points{uid:n}, roles{uid:slot}, at }  (write-once)
 │   └── skipped        true                (only possible while there is no result)
-└── roles/r1/<uid>/slot    SECRET: 0 Police, 1 Thief, 2 King … readable only by that uid (and the host)
+└── roles/r1/<uid>/slot    SECRET: 0 Police, 1 Thief, 2 King … 9 (an index into settings/characters) readable only by that uid (and the host)
 ```
 
 Why it is shaped like this
